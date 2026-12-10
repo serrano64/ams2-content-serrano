@@ -459,10 +459,8 @@
 
     <div class="login-card">
       <div class="login-row">
-        <label for="login-pilot-sel">👤 Piloto del Club</label>
-        <select id="login-pilot-sel" class="login-inp">
-          <option value="">Cargando pilotos de Supabase...</option>
-        </select>
+        <label for="login-pilot-inp">👤 Tu nombre de piloto</label>
+        <input type="text" id="login-pilot-inp" class="login-inp" placeholder="Escribe tu nombre exacto en el servidor" autocomplete="username">
       </div>
       <div class="login-row" id="login-pass-wrap">
         <label for="login-pass-inp">🔒 Contraseña personal</label>
@@ -3720,7 +3718,7 @@
     const LOCAL_PASS_KEY = 'unes_paddock_local_passes_v1';
     const OFFLINE_ADMIN_HASH = 'e9246c6ad8f6072b5170c9bbc33bae4b3070ed3e40f3cabcb0159025ae38cdd7';
 
-    const loginSelEl  = document.getElementById('login-pilot-sel');
+    const loginInpEl  = document.getElementById('login-pilot-inp');
     const loginPassEl = document.getElementById('login-pass-inp');
     const loginHintEl = document.getElementById('login-pass-hint');
     const loginRemEl  = document.getElementById('login-remember');
@@ -3737,6 +3735,12 @@
       try { localStorage.setItem(LOCAL_PASS_KEY, JSON.stringify(obj)); } catch (_) {}
     }
 
+    function findPilotByTypedName(rawName) {
+      const q = String(rawName || '').trim().toLowerCase();
+      if (!q) return null;
+      return STATE.pilots.find(p => String(p.nombre || '').trim().toLowerCase() === q) || null;
+    }
+
     function showLoginErr(msg) {
       if (!loginErrEl) return;
       if (!msg) { loginErrEl.classList.remove('show'); loginErrEl.textContent = ''; return; }
@@ -3745,12 +3749,19 @@
     }
 
     function updateLoginHintForSelection() {
-      const sid = loginSelEl ? loginSelEl.value : '';
+      const typed = loginInpEl ? loginInpEl.value : '';
+      const pilot = findPilotByTypedName(typed);
+      const sid = pilot ? String(pilot.steamid) : '';
       const savedSess = loadSavedSession();
       const localPasses = loadLocalPasses();
-      if (savedSess && String(savedSess.steamid) === String(sid) && savedSess.passHash) {
+      if (savedSess && sid && String(savedSess.steamid) === sid && savedSess.passHash) {
         loginPassEl.placeholder = '✅ Sesión recordada (puedes pulsar ENTRAR directo)';
         loginHintEl.textContent = 'Sesión guardada en este navegador. Pulsa ENTRAR directamente o escribe otra contraseña.';
+        return;
+      }
+      if (!pilot) {
+        loginPassEl.placeholder = 'Tu clave (si es tu 1ª vez, créala aquí)';
+        loginHintEl.textContent = 'Escribe tu nombre exacto tal como aparece en las carreras del servidor.';
         return;
       }
       const hasPass = STATE.auth.onlineRpc ? Boolean(STATE.remoteHasPass[sid]) : Boolean(localPasses[sid]);
@@ -3764,21 +3775,18 @@
     }
 
     function populateLoginPilotSelect() {
-      if (!loginSelEl) return;
-      const list = [...STATE.pilots].sort((a, b) => String(a.nombre || '').localeCompare(String(b.nombre || '')));
-      if (list.length === 0) {
-        loginSelEl.innerHTML = '<option value="">(Sin conexión a Supabase — entra como invitado)</option>';
-        return;
-      }
+      if (!loginInpEl) return;
       const savedSess = loadSavedSession();
-      const curVal = (savedSess && savedSess.steamid) || loginSelEl.value || String(list[0].steamid);
-      loginSelEl.innerHTML = list.map(p =>
-        `<option value="${esc(p.steamid)}" ${String(p.steamid) === String(curVal) ? 'selected' : ''}>${esc(p.nombre || 'Piloto')}</option>`
-      ).join('');
+      if (!loginInpEl.value && savedSess && savedSess.nombre) {
+        loginInpEl.value = savedSess.nombre;
+      }
       updateLoginHintForSelection();
     }
 
-    if (loginSelEl) loginSelEl.addEventListener('change', () => { showLoginErr(''); loginPassEl.value = ''; updateLoginHintForSelection(); });
+    if (loginInpEl) {
+      loginInpEl.addEventListener('input', () => { showLoginErr(''); updateLoginHintForSelection(); });
+      loginInpEl.addEventListener('keydown', e => { if (e.key === 'Enter') loginPassEl && loginPassEl.focus(); });
+    }
 
     function updateHudUserChip() {
       if (!hudUserBtn) return;
@@ -3811,12 +3819,23 @@
 
     async function handlePilotLoginEnter() {
       showLoginErr('');
-      const sid = loginSelEl ? loginSelEl.value : '';
-      const pilot = STATE.pilots.find(p => String(p.steamid) === String(sid));
-      if (!pilot) {
-        showLoginErr('Selecciona tu nombre de piloto o entra como invitado.');
+      if (STATE.pilots.length === 0) {
+        showLoginErr('Todavía cargando pilotos de Supabase… espera un segundo o entra como invitado.');
         return;
       }
+      const typedName = loginInpEl ? loginInpEl.value.trim() : '';
+      if (!typedName) {
+        showLoginErr('Escribe tu nombre de piloto o entra como invitado.');
+        if (loginInpEl) loginInpEl.focus();
+        return;
+      }
+      const pilot = findPilotByTypedName(typedName);
+      if (!pilot) {
+        showLoginErr(`No encontramos al piloto "${typedName}" en el club. Revísalo tal como sales en carrera.`);
+        if (loginInpEl) loginInpEl.focus();
+        return;
+      }
+      const sid = String(pilot.steamid);
 
       const savedSess = loadSavedSession();
       const typedPass = (loginPassEl.value || '').trim();
