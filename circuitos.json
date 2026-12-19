@@ -2134,6 +2134,28 @@
         "LONGITUD_GEO": -46.7
     },
     {
+        "CIRCUITO": "Istanbul_GP",
+        "ID": 907167774,
+        "NOMBRE_COMPLETO": "Istanbul_GP",
+        "VARIACION": "Istanbul Park GP",
+        "PAIS_COD": "TR",
+        "LOCALIZACION": "Turquía",
+        "LONGITUD_M": 3219,
+        "KM": 5.338,
+        "CURVAS": 14,
+        "LIMITE_PIT_KMH": 80.0,
+        "BOX": 32,
+        "ANYO": 2021,
+        "MES": 10,
+        "DIA": 10,
+        "DLC": "NO",
+        "CATEGORIA": "Grado 1",
+        "PAIS": "Turkey",
+        "TIPO": "Circuit",
+        "LATITUD": 40.9517,
+        "LONGITUD_GEO": 29.4050
+    },
+    {
         "CIRCUITO": "Jacarepagua_2005",
         "ID": 393495474,
         "NOMBRE_COMPLETO": "Jacarepagua_2005",

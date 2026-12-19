@@ -2070,6 +2070,24 @@
         "PAIS": "England"
     },
     {
+        "AUTO": "McLaren MP4_23",
+        "ID_AUTO": 1466589629,
+        "CLASE": "F-V8_Gen2",
+        "CLASE_TRANSLATE": "Formula V8 Gen2",
+        "ID_CLASE": -1027000403,
+        "CV": 726,
+        "PAR_NM": 305,
+        "PESO_KG": 605,
+        "REPARTO_PESO": "48.0/52.0",
+        "ANYO": 2008,
+        "MOTOR": "Mid-Rear",
+        "MODELOS": 2,
+        "LUCES": "NO",
+        "DLC": "NO",
+        "FABRICANTE": "McLaren",
+        "PAIS": "England"
+    },
+    {
         "AUTO": "Formula V8 Gen2 Model2",
         "ID_AUTO": -403158996,
         "CLASE": "F-V8_Gen2",
